@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherNow — Live Weather, Air Quality & Radar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=2.3">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body data-weather="default" data-daytime="day">
+    <div class="bg-animations" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <h1>WeatherNow</h1>
+            </a>
+            <nav aria-label="Main Navigation">
+                <a href="index.html" class="active"><i class="fas fa-home"></i> <span>Home</span></a>
+                <a href="map.html"><i class="fas fa-map-marked-alt"></i> <span><span class="nav-word-extra">Weather </span>Map</span></a>
+                <button type="button" class="nav-btn" id="about-btn"><i class="fas fa-info-circle"></i>
+                    <span>About</span></button>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="action-pill" id="unit-toggle" title="Toggle Celsius / Fahrenheit"
+                    aria-label="Toggle temperature unit">
+                    <span class="unit-c active">°C</span>
+                    <span class="unit-divider">/</span>
+                    <span class="unit-f">°F</span>
+                </button>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Toggle Dark Mode"
+                    aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Search & Controls Card -->
+        <section class="weather-input" aria-label="City Weather Search">
+            <div class="search-header">
+                <div>
+                    <h3><i class="fas fa-compass"></i> Explore Weather Anywhere</h3>
+                    <p class="search-subtitle">Search any city, town, village, or enter GPS coordinates (e.g., 36.31,
+                        74.65)</p>
+                </div>
+                <button type="button" class="refresh-btn" id="refresh-btn" title="Refresh live weather">
+                    <i class="fas fa-arrows-rotate"></i> <span>Refresh</span>
+                </button>
+            </div>
+
+            <form id="search-form" class="search-bar-group" autocomplete="off">
+                <div class="input-wrapper">
+                    <i class="fas fa-search input-icon"></i>
+                    <input type="text" id="city-input"
+                        placeholder="Search any city, town, village, or GPS coords (e.g., 36.31, 74.65)..."
+                        aria-label="Enter a city name or GPS coordinates" aria-autocomplete="list"
+                        aria-controls="search-suggestions">
+                    <button type="button" id="clear-input-btn" class="clear-btn hidden" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <ul class="search-suggestions hidden" id="search-suggestions" role="listbox"></ul>
+                </div>
+                <button type="submit" class="search-btn" id="search-btn">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="location-btn" id="location-btn" title="Use My Current Location"
+                    aria-label="Use My Current Location">
+                    <i class="fas fa-location-crosshairs"></i>
+                </button>
+            </form>
+
+            <!-- Recent Searches Chips -->
+            <div class="recent-searches hidden" id="recent-searches">
+                <span class="recent-label"><i class="fas fa-history"></i> Recent:</span>
+                <div class="recent-chips" id="recent-chips"></div>
+                <button type="button" class="clear-history-btn" id="clear-history-btn"
+                    title="Clear search history">Clear</button>
+            </div>
+
+            <!-- Feedback Banner (Errors / Warnings) -->
+            <div class="status-alert hidden" id="status-alert" role="alert">
+                <i class="fas fa-circle-exclamation"></i>
+                <span id="status-message">Unable to fetch weather data.</span>
+            </div>
+        </section>
+
+        <!-- Loading Skeleton -->
+        <section class="weather-skeleton hidden" id="weather-skeleton" aria-hidden="true">
+            <div class="skeleton-card">
+                <div class="skeleton-line skeleton-title"></div>
+                <div class="skeleton-circle"></div>
+                <div class="skeleton-line skeleton-temp"></div>
+                <div class="skeleton-grid">
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-box"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather Dashboard Data -->
+        <section class="weather-data" id="weather-data" aria-live="polite">
+            <!-- Smart Weather Advisory Banner -->
+            <div class="smart-advisory" id="smart-advisory">
+                <div class="advisory-icon" id="advisory-icon">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                <div class="advisory-content">
+                    <span class="advisory-tag" id="advisory-tag">Live Weather Insight</span>
+                    <p class="advisory-text" id="advisory-text">Analyzing atmospheric conditions...</p>
+                </div>
+                <a href="map.html" class="radar-jump-btn">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span>Open Radar Map</span>
+                </a>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Left Column: Current Weather & Air Quality -->
+                <div class="left-column">
+                    <div class="current-weather">
+                        <div class="weather-top-bar">
+                            <div class="weather-header">
+                                <i class="fas fa-location-dot"></i>
+                                <div>
+                                    <h2 class="location">--</h2>
+                                    <p class="local-time" id="local-time">Updated just now</p>
+                                </div>
+                            </div>
+                            <span class="weather-badge" id="weather-badge">Live</span>
+                        </div>
+
+                        <div class="weather-hero">
+                            <div class="weather-icon" id="weather-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                            <div class="temp-block">
+                                <div class="temperature">--°C</div>
+                                <h4 class="description">--</h4>
+                                <div class="high-low">
+                                    <span><i class="fas fa-arrow-up"></i> H: <strong
+                                            class="temp-max">--°</strong></span>
+                                    <span><i class="fas fa-arrow-down"></i> L: <strong
+                                            class="temp-min">--°</strong></span>
+                                    <span class="station-pill" id="station-pill"
+                                        title="Reporting Weather Station"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daylight Progress & Sun Cycle Bar -->
+                        <div class="sun-cycle-card">
+                            <div class="sun-cycle-row">
+                                <div class="sun-item">
+                                    <i class="fas fa-sun sun-rise-icon"></i>
+                                    <div>
+                                        <span class="sun-label">Sunrise</span>
+                                        <strong class="sunrise-time" id="sunrise-time">--:--</strong>
+                                    </div>
+                                </div>
+                                <div class="daylight-meta">
+                                    <span id="daylight-duration">Daylight: --h --m</span>
+                                    <small id="sun-status-text">--</small>
+                                </div>
+                                <div class="sun-item sun-item-right">
+                                    <div>
+                                        <span class="sun-label">Sunset</span>
+                                        <strong class="sunset-time" id="sunset-time">--:--</strong>
+                                    </div>
+                                    <i class="fas fa-moon sun-set-icon"></i>
+                                </div>
+                            </div>
+                            <div class="daylight-track" title="Sun Cycle Progress">
+                                <div class="daylight-fill" id="daylight-fill" style="width: 50%;"></div>
+                                <div class="daylight-thumb" id="daylight-thumb" style="left: 50%;">
+                                    <i class="fas fa-sun"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6-Metric Responsive Grid (Enhanced with Dew Point, Wind Compass & Gusts) -->
+                        <div class="weather-details">
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="fas fa-temperature-half"></i></div>
+                                <div class="detail-text">
+                                    <p class="feels-like">--°</p>
+                                    <p id="feels-like-note">Feels Like</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="fas fa-droplet"></i></div>
+                                <div class="detail-text">
+                                    <p class="humidity">--%</p>
+                                    <p id="dew-point-label">Humidity</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-location-arrow wind-compass-icon" id="wind-compass-icon"></i>
+                                </div>
+                                <div class="detail-text">
+                                    <p class="wind-speed">-- km/h</p>
+                                    <p id="wind-dir-label">Wind Speed</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="fas fa-cloud"></i></div>
+                                <div class="detail-text">
+                                    <p class="clouds">--%</p>
+                                    <p>Cloud Cover</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="fas fa-gauge-high"></i></div>
+                                <div class="detail-text">
+                                    <p class="pressure">-- hPa</p>
+                                    <p id="pressure-trend">Pressure</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="fas fa-eye"></i></div>
+                                <div class="detail-text">
+                                    <p class="visibility">-- km</p>
+                                    <p id="visibility-note">Visibility</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Air Quality Index (AQI) Card -->
+                    <div class="aqi-card" id="aqi-card">
+                        <div class="aqi-header">
+                            <div class="card-title" style="margin-bottom: 0;">
+                                <i class="fas fa-wind"></i>
+                                <h3>Air Quality Index (AQI)</h3>
+                            </div>
+                            <span class="aqi-badge aqi-1" id="aqi-badge">1 • Good</span>
+                        </div>
+                        <p class="aqi-desc" id="aqi-desc">Air quality is clean and ideal for outdoor activities.</p>
+                        <div class="aqi-bar-track">
+                            <div class="aqi-bar-indicator" id="aqi-bar-indicator" style="left: 10%;"></div>
+                        </div>
+                        <div class="pollutants-grid" id="pollutants-grid">
+                            <div class="pollutant-box">
+                                <span>PM2.5</span>
+                                <strong id="pm25-val">--</strong>
+                                <small>μg/m³</small>
+                            </div>
+                            <div class="pollutant-box">
+                                <span>PM10</span>
+                                <strong id="pm10-val">--</strong>
+                                <small>μg/m³</small>
+                            </div>
+                            <div class="pollutant-box">
+                                <span>O₃ (Ozone)</span>
+                                <strong id="o3-val">--</strong>
+                                <small>μg/m³</small>
+                            </div>
+                            <div class="pollutant-box">
+                                <span>NO₂</span>
+                                <strong id="no2-val">--</strong>
+                                <small>μg/m³</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Hourly Trend Curve & 5-Day Forecast -->
+                <div class="forecast-column">
+                    <!-- Next 24 Hours (SVG Trend Curve + 3-hour intervals) -->
+                    <div class="forecast-card">
+                        <div class="card-title">
+                            <i class="fas fa-clock"></i>
+                            <h3>24-Hour Temperature & Rain Trend</h3>
+                        </div>
+                        <div class="hourly-chart-wrap" id="hourly-chart-wrap">
+                            <!-- Populated dynamically with SVG temperature curve -->
+                        </div>
+                        <div class="hourly-list" id="hourly-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- 5-Day Forecast -->
+                    <div class="forecast-card">
+                        <div class="card-title">
+                            <i class="fas fa-calendar-days"></i>
+                            <h3>5-Day Forecast & Temperature Range</h3>
+                        </div>
+                        <div class="daily-list" id="daily-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- About Modal -->
+    <div class="modal-backdrop hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="about-title"><i class="fas fa-cloud-sun"></i> About WeatherNow</h3>
+                <button type="button" class="icon-btn" id="close-about-btn" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p><strong>WeatherNow</strong> is a full-featured meteorological dashboard and radar viewer providing
+                    real-time atmospheric metrics, Air Quality Index (AQI), dew point & daylight physics, 24-hour
+                    temperature curves, and interactive weather radar layers.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Multi-source Geocoding (OpenWeatherMap + OpenStreetMap
+                        Nominatim + GPS Coordinates)</li>
+                    <li><i class="fas fa-check-circle"></i> Real-time Air Quality Index (PM2.5, PM10, O₃, NO₂) & health
+                        advisories</li>
+                    <li><i class="fas fa-check-circle"></i> Dew point calculation, wind gust compass, daylight progress
+                        bar & SVG trend chart</li>
+                    <li><i class="fas fa-check-circle"></i> Interactive Weather Map with live cloud, precipitation,
+                        temperature & wind layers</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-cloud-sun"></i>
+                <span>WeatherNow</span>
+            </div>
+            <div class="social-links">
+                <a href="https://github.com/fahimmoon/weathernow--app" target="_blank" rel="noopener noreferrer"
+                    aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/fahim-ahmad-589a81246/" target="_blank" rel="noopener noreferrer"
+                    aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="https://fahimmoon.github.io/Portfolio/" target="_blank" rel="noopener noreferrer"
+                    aria-label="Portfolio"><i class="fas fa-globe"></i></a>
+            </div>
+            <div class="copyright">
+                <p>&copy; <span id="current-year">2025</span> WeatherNow. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="js/script.js?v=2.1"></script>
+</body>
+
+</html>

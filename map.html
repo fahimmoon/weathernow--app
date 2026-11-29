@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Weather Radar & GIS Map — WeatherNow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="css/style.css?v=2.5">
+    <link rel="stylesheet" href="css/map.css?v=2.5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <h1>WeatherNow</h1>
+            </a>
+            <nav aria-label="Main Navigation">
+                <a href="index.html"><i class="fas fa-home"></i> <span>Home</span></a>
+                <a href="map.html" class="active"><i class="fas fa-map-marked-alt"></i> <span><span class="nav-word-extra">Weather </span>Map</span></a>
+                <button type="button" class="nav-btn" id="about-btn"><i class="fas fa-info-circle"></i> <span>About</span></button>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="action-pill" id="unit-toggle" title="Toggle Celsius / Fahrenheit" aria-label="Toggle temperature unit">
+                    <span class="unit-c active">°C</span>
+                    <span class="unit-divider">/</span>
+                    <span class="unit-f">°F</span>
+                </button>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="map-container">
+        <aside class="map-controls">
+            <!-- Map Location Search & Recent Quick-Jump -->
+            <div class="search-card">
+                <form class="search-box" id="map-search-form" autocomplete="off">
+                    <div class="map-input-wrap">
+                        <i class="fas fa-search"></i>
+                        <input
+                            type="text"
+                            id="location-input"
+                            placeholder="Search city, town, or GPS coords..."
+                            aria-label="Search location on map"
+                            aria-autocomplete="list"
+                            aria-controls="map-suggestions"
+                        >
+                        <button type="button" id="map-clear-btn" class="map-clear-btn hidden" aria-label="Clear search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <ul class="search-suggestions hidden" id="map-suggestions" role="listbox"></ul>
+                    </div>
+                    <button type="submit" id="search-btn" title="Search Location"><i class="fas fa-arrow-right"></i></button>
+                    <button type="button" id="map-locate-btn" class="locate-btn" title="My Current Location"><i class="fas fa-location-crosshairs"></i></button>
+                </form>
+
+                <!-- Quick Jump Chips (Recent & Hub Cities) -->
+                <div class="map-quick-chips" id="map-quick-chips"></div>
+
+                <div class="status-alert hidden" id="map-alert" role="alert">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span id="map-alert-msg">Location not found.</span>
+                </div>
+            </div>
+
+            <!-- Weather Overlay Layer Selector & Opacity Control -->
+            <div class="layer-selector-card">
+                <div class="layer-card-header">
+                    <h3><i class="fas fa-satellite-dish"></i> Radar & Map Layers</h3>
+                    <label class="stations-toggle" title="Show live weather badges for major global cities">
+                        <input type="checkbox" id="toggle-city-pins" checked>
+                        <span>City Pins</span>
+                    </label>
+                </div>
+
+                <div class="layer-buttons" id="layer-buttons">
+                    <button type="button" class="layer-btn active" data-layer="temp_new">
+                        <i class="fas fa-temperature-half"></i>
+                        <span>Temperature</span>
+                    </button>
+                    <button type="button" class="layer-btn" data-layer="precipitation_new">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <span>Precipitation</span>
+                    </button>
+                    <button type="button" class="layer-btn" data-layer="clouds_new">
+                        <i class="fas fa-cloud"></i>
+                        <span>Cloud Cover</span>
+                    </button>
+                    <button type="button" class="layer-btn" data-layer="wind_new">
+                        <i class="fas fa-wind"></i>
+                        <span>Wind Speed</span>
+                    </button>
+                    <button type="button" class="layer-btn" data-layer="pressure_new">
+                        <i class="fas fa-gauge-high"></i>
+                        <span>Sea Pressure</span>
+                    </button>
+                    <button type="button" class="layer-btn" data-layer="none">
+                        <i class="fas fa-eye-slash"></i>
+                        <span>Clean Map</span>
+                    </button>
+                </div>
+
+                <div class="opacity-control" id="opacity-control">
+                    <div class="opacity-label-row">
+                        <span><i class="fas fa-sliders"></i> Radar Intensity</span>
+                        <strong id="opacity-value">75%</strong>
+                    </div>
+                    <input type="range" id="layer-opacity" min="20" max="100" value="75" aria-label="Radar overlay opacity">
+                </div>
+            </div>
+
+            <!-- Clicked Point Weather Inspector -->
+            <div class="weather-overlay" id="weather-info">
+                <div class="inspector-title-bar">
+                    <h3><i class="fas fa-location-crosshairs"></i> Live Point Telemetry</h3>
+                    <button type="button" class="copy-coords-btn" id="copy-coords-btn" title="Copy GPS coordinates">
+                        <i class="fas fa-copy"></i> <span id="copy-coords-text">Copy GPS</span>
+                    </button>
+                </div>
+                <div class="weather-content" id="weather-content">
+                    <p class="empty-hint">Click anywhere on the globe or search a location to inspect live meteorological & air quality telemetry.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Interactive Map Canvas with Floating HUD Controls -->
+        <section class="map-wrapper" id="map-wrapper" aria-label="Interactive Weather Map">
+            <!-- Top-Right Floating Utility Toolbar -->
+            <div class="map-hud-top">
+                <div class="map-utility-btns">
+                    <button type="button" class="map-tool-btn" id="recenter-pin-btn" title="Center on active pin">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
+                    <button type="button" class="map-tool-btn" id="fullscreen-map-btn" title="Toggle Fullscreen Map">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Map Canvas -->
+            <div id="map"></div>
+
+            <!-- Bottom Floating Radar Color Legend & Coordinates HUD -->
+            <div class="map-hud-bottom">
+                <div class="radar-legend" id="radar-legend">
+                    <span class="legend-title" id="legend-title">Temperature (°C)</span>
+                    <div class="legend-bar temp-gradient" id="legend-bar"></div>
+                    <div class="legend-scale" id="legend-scale">
+                        <span>-20°</span>
+                        <span>0°</span>
+                        <span>15°</span>
+                        <span>25°</span>
+                        <span>40°+</span>
+                    </div>
+                </div>
+                <div class="cursor-coords-pill" id="cursor-coords-pill">
+                    <i class="fas fa-compass"></i>
+                    <span id="cursor-coords-text">Click map to inspect</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- About Modal -->
+    <div class="modal-backdrop hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="about-title"><i class="fas fa-cloud-sun"></i> About WeatherNow</h3>
+                <button type="button" class="icon-btn" id="close-about-btn" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p><strong>WeatherNow</strong> provides real-time global weather conditions, 24-hour trends, 5-day forecasts, Air Quality Index (AQI), and interactive multi-layer weather radar maps powered by OpenWeatherMap, Open-Meteo, and Leaflet.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Multi-layer Weather Radar (Temperature, Precipitation, Clouds, Wind, Pressure) with adjustable intensity</li>
+                    <li><i class="fas fa-check-circle"></i> Clean, zero-watermark OpenStreetMap GIS view with recenter & fullscreen controls</li>
+                    <li><i class="fas fa-check-circle"></i> Live City Weather Badges & click-anywhere point telemetry with 12-hour outlook & AQI</li>
+                    <li><i class="fas fa-check-circle"></i> Instant °C / °F conversion & synchronized locations across Home and Map</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-cloud-sun"></i>
+                <span>WeatherNow</span>
+            </div>
+            <div class="social-links">
+                <a href="https://github.com/fahimmoon/weathernow--app" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/fahim-ahmad-589a81246/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="https://fahimmoon.github.io/portfolio-website-main/" target="_blank" rel="noopener noreferrer" aria-label="Portfolio"><i class="fas fa-globe"></i></a>
+            </div>
+            <div class="copyright">
+                <p>&copy; <span id="current-year">2025</span> WeatherNow. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/map.js?v=2.5"></script>
+</body>
+</html>

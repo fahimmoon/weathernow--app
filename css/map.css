@@ -1,0 +1,894 @@
+.map-container {
+    flex: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.map-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.search-card,
+.layer-selector-card,
+.weather-overlay {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    padding: 16px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+}
+
+.search-card {
+    position: relative;
+    z-index: 60;
+}
+
+.search-box {
+    display: flex;
+    gap: 8px;
+}
+
+.map-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.map-input-wrap > i {
+    position: absolute;
+    left: 12px;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    pointer-events: none;
+}
+
+.search-box input {
+    width: 100%;
+    height: 44px;
+    padding: 0 32px 0 34px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    border: 1.5px solid var(--input-border);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.search-box input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.map-clear-btn {
+    position: absolute;
+    right: 8px;
+    width: 24px !important;
+    height: 24px !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    border: none !important;
+    font-size: 0.82rem !important;
+}
+
+.map-clear-btn:hover {
+    color: var(--text-main) !important;
+    transform: none !important;
+}
+
+.search-box > button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.search-box > button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.search-box .locate-btn {
+    background: var(--subcard-bg);
+    color: var(--primary-color);
+    border: 1.5px solid var(--input-border);
+}
+
+.search-box .locate-btn:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+}
+
+/* Quick Jump Chips inside Search Card */
+.map-quick-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid var(--input-border);
+    scrollbar-width: none;
+}
+
+.map-quick-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.map-chip {
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+
+.map-chip i {
+    color: var(--primary-color);
+    font-size: 0.7rem;
+}
+
+.map-chip:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+}
+
+.map-chip:hover i {
+    color: #ffffff;
+}
+
+/* Layer Selector & Opacity Control */
+.layer-card-header,
+.inspector-title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.layer-selector-card h3,
+.weather-overlay h3 {
+    color: var(--text-main);
+    font-size: 0.98rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.layer-selector-card h3 i,
+.weather-overlay h3 i {
+    color: var(--primary-color);
+}
+
+.stations-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.stations-toggle input {
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.layer-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.layer-btn {
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    padding: 9px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+    min-width: 0;
+}
+
+.layer-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layer-btn i {
+    color: var(--primary-color);
+    flex-shrink: 0;
+}
+
+.layer-btn:hover {
+    border-color: var(--primary-color);
+}
+
+.layer-btn.active {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.layer-btn.active i {
+    color: #ffffff;
+}
+
+.opacity-control {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--input-border);
+}
+
+.opacity-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.opacity-label-row strong {
+    color: var(--primary-color);
+}
+
+.opacity-control input[type="range"] {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+/* Weather Inspector Card */
+.copy-coords-btn {
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+
+.copy-coords-btn:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+}
+
+.weather-content {
+    font-size: 0.9rem;
+}
+
+.empty-hint {
+    color: var(--text-muted);
+    line-height: 1.5;
+    font-size: 0.86rem;
+}
+
+.inspector-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.inspector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.inspector-header h4 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.25;
+}
+
+.inspector-coords {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.inspector-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    padding: 12px 14px;
+    border-radius: 14px;
+}
+
+.inspector-main-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.inspector-main-left > i {
+    font-size: 2.3rem;
+    color: var(--primary-color);
+}
+
+.inspector-temp {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1;
+}
+
+.inspector-desc {
+    font-size: 0.84rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-transform: capitalize;
+    margin-top: 3px;
+}
+
+.inspector-hi-lo {
+    text-align: right;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.inspector-stat {
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    padding: 9px 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.inspector-stat i {
+    color: var(--primary-color);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.inspector-stat div {
+    min-width: 0;
+}
+
+.inspector-stat span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inspector-stat strong {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Mini 12-Hour Forecast Strip inside Map Inspector */
+.inspector-mini-forecast {
+    background: var(--subcard-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    padding: 10px;
+}
+
+.mini-forecast-title {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.mini-forecast-title i {
+    color: var(--primary-color);
+}
+
+.mini-forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.mini-slot {
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mini-slot-time {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.mini-slot i {
+    font-size: 0.95rem;
+    color: var(--primary-color);
+}
+
+.mini-slot-temp {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.inspector-actions {
+    margin-top: 2px;
+}
+
+.inspector-home-btn {
+    width: 100%;
+    background: var(--primary-color);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.inspector-home-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+
+/* Interactive Map Wrapper & Floating HUD Overlays */
+.map-wrapper {
+    position: relative;
+    min-height: 620px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-lg);
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-wrapper.is-fullscreen {
+    position: fixed;
+    inset: 12px;
+    z-index: 3000;
+    min-height: calc(100vh - 24px);
+    border-radius: 18px;
+}
+
+#map {
+    width: 100%;
+    flex: 1;
+    min-height: 620px;
+    z-index: 1;
+}
+
+/* Top Floating HUD (Utility Tools) */
+.map-hud-top {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 500;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.basemap-switcher,
+.map-utility-btns {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    padding: 5px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+}
+
+.basemap-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.basemap-btn i {
+    color: var(--primary-color);
+}
+
+.basemap-btn:hover {
+    background: rgba(2, 132, 199, 0.12);
+}
+
+.basemap-btn.active {
+    background: var(--primary-color);
+    color: #ffffff;
+}
+
+.basemap-btn.active i {
+    color: #ffffff;
+}
+
+.map-tool-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    transition: all 0.2s ease;
+}
+
+.map-tool-btn:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+}
+
+/* Bottom Floating HUD (Radar Scale Legend & Cursor Coordinates) */
+.map-hud-bottom {
+    position: absolute;
+    bottom: 22px;
+    left: 14px;
+    right: 14px;
+    z-index: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.radar-legend {
+    pointer-events: auto;
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    padding: 10px 14px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    min-width: 220px;
+}
+
+.legend-title {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.legend-bar {
+    height: 8px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+}
+
+.legend-bar.temp-gradient {
+    background: linear-gradient(90deg, #6366f1 0%, #06b6d4 25%, #10b981 50%, #f59e0b 75%, #ef4444 100%);
+}
+
+.legend-bar.rain-gradient {
+    background: linear-gradient(90deg, #bae6fd 0%, #38bdf8 25%, #2563eb 50%, #7c3aed 75%, #e11d48 100%);
+}
+
+.legend-bar.cloud-gradient {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.2) 0%, #94a3b8 50%, #f8fafc 100%);
+}
+
+.legend-bar.wind-gradient {
+    background: linear-gradient(90deg, #a5f3fc 0%, #34d399 30%, #fbbf24 65%, #f43f5e 100%);
+}
+
+.legend-bar.pressure-gradient {
+    background: linear-gradient(90deg, #3b82f6 0%, #10b981 50%, #f97316 100%);
+}
+
+.legend-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.cursor-coords-pill {
+    pointer-events: auto;
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-main);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cursor-coords-pill i {
+    color: var(--primary-color);
+}
+
+/* Custom Leaflet Weather Markers (Active Point & Global City Badges) */
+.custom-pin-wrapper,
+.city-pill-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.active-weather-pin {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-color);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.55);
+    border: 2px solid #ffffff;
+    white-space: nowrap;
+    transform: translate(-50%, -100%);
+    animation: pinPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.active-weather-pin::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 7px 6px 0;
+    border-style: solid;
+    border-color: #ffffff transparent transparent;
+}
+
+.city-weather-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.city-weather-pill:hover {
+    background: var(--primary-color);
+    border-color: #ffffff;
+    transform: translate(-50%, -50%) scale(1.08);
+    z-index: 900;
+}
+
+.city-weather-pill i {
+    color: #38bdf8;
+}
+
+.city-weather-pill .pill-temp {
+    color: #fde047;
+    font-weight: 800;
+}
+
+@keyframes pinPop {
+    0% { transform: translate(-50%, -80%) scale(0.6); opacity: 0; }
+    100% { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+}
+
+/* Custom Leaflet Popup Overrides */
+.leaflet-popup-content-wrapper {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    color: var(--text-main);
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.leaflet-popup-tip {
+    background: var(--card-bg);
+}
+
+/* Responsive Breakpoints for All Devices */
+@media (max-width: 1024px) {
+    .map-container {
+        grid-template-columns: 1fr;
+        margin: 16px auto;
+        padding: 0 14px;
+    }
+
+    .map-wrapper,
+    #map {
+        min-height: clamp(420px, 60vh, 560px);
+    }
+}
+
+@media (max-width: 640px) {
+    .map-hud-top {
+        left: 50px;
+        right: 10px;
+        top: 10px;
+        flex-wrap: wrap;
+    }
+
+    .basemap-btn span {
+        display: none;
+    }
+
+    .basemap-btn {
+        padding: 7px 10px;
+    }
+
+    .map-hud-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        bottom: 14px;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
+    }
+
+    .cursor-coords-pill {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-card,
+    .layer-selector-card,
+    .weather-overlay {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .layer-buttons {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .inspector-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .map-wrapper,
+    #map {
+        min-height: 380px;
+    }
+}
+
+@media (max-width: 360px) {
+    .layer-buttons,
+    .inspector-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mini-forecast-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
